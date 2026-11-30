@@ -460,6 +460,8 @@ function nestHTML(){
   return partyHTML()+heatHTML()+workHTML()+`<div class="card"><h3>${esc(n.name)}</h3>
       <div class="note" style="margin-bottom:8px">${esc(n.note)}</div>
       ${track("p","存糧",PROS,n.p)}${track("pop","人口",POP,n.pop)}${track("d","戰力",DEF,n.d)}
+      <div class="row"><span class="k">巢穴裡</span><span>${esc(peopleLine())}</span></div>
+      <div class="note">跟你出門的同伴不算在內。</div>
       <div class="tags">${n.tags.map(t=>`<span class="tag ${t.c||""}">〔${esc(t.t)}〕</span>`).join("")}</div>
       <div class="row" style="margin-top:8px"><span class="k">存糧</span><span><b>${n.food||0}</b> 份・每天吃 ${needOf()} 份・夠吃 ${daysOf()} 天${n.fed?`・已經連續吃飽 ${n.fed} 天`:""}</span></div>
       <div class="note" style="margin-top:6px">交給巢穴的屍體：F 級 1 份、E 級 3 份、D 級 6 份；肉 1~2 份。每天吃掉「人口格數」份，俘虜和約定留下的人每人再 1 份。存糧吃光，人口掉一格；連續吃飽 3 天，人口漲一格。夠吃 3 天以上，〔需求（食物）〕自動拿掉。人口、戰力和其他標籤照故事裡發生的事變動。</div>
@@ -558,7 +560,8 @@ const GUIDE=[
 <li>同伴有技能（F～A，最多 5 個），可以讓他忘掉一個。</li>
 <li>能力一天全隊 2 次：判定卡上選<b>代打</b>（他吃 HP 代價）、戰士替你擋代價、法師增傷；在「同伴・巢穴」頁請祭司治療你、請斥候<b>偵查</b>（找這裡和隔壁還沒去過的地點、據點，不花時間；結果寫在按鈕下面）。進化戰前可以請同伴看對手弱點。</li></ul>
 <p><b>同伴成長</b>：跟你出門協助一次存在值 +2；留在巢穴做工作每天 +1（訓練 +2）。滿 20 進化：第一次取名、選職業（戰士、斥候、法師、祭司、工匠），之後等級 +1。同伴最高是你的等級 −1。</p>`],
- ["巢穴",`<ul><li>存糧每天吃「人口格數」份，吃光人口會掉。</li>
+ ["巢穴",`<ul><li>存糧每天吃「人口格數」份，吃光人口會掉；連續吃飽 3 天，人口漲一格（會有同類聚過來）。</li>
+<li>巢穴頁的「巢穴裡」寫著有名字的幾位、沒名字的族人幾隻、俘虜幾個。人口：離散 0 隻、衰退 2 隻、穩定 5 隻、成長 9 隻、興盛 15 隻（沒名字的）。</li>
 <li>當上巢穴之主後巢穴有等級（E 起）。把用不到的東西<b>捐給巢穴</b>換物資點數，點數夠了升級。</li>
 <li>每次升級會引來一次討伐，並從 3 個隨機設施選 1 個：農田、獵場、鍛冶台、宿舍、陷阱、治療所、哨塔、訓練場。</li>
 <li>大部分設施是某份工作的<b>加成</b>，要有人做那份工作才有效；鍛冶台、宿舍自己會動。</li>

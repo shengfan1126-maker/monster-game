@@ -19,7 +19,7 @@ function dayChange(notes){
   const n=S.nest; dayJobs(notes); domDay(notes); facDay(notes); nestHeatDay(notes); raidDay(notes); kingDay(notes); wormDay(notes); const need=needOf(), hungry=(n.food||0)<need;
   dayCaptives(notes,hungry);
   if(!hungry){n.food-=need;n.fed=(n.fed||0)+1;
-    if(n.fed>=3&&n.pop<POP.length){n.pop++;n.fed=0;notes.push(`${NEST()}連著三天都吃飽了，聚過來的同類變多了。人口：${POP[n.pop-1]}。`)}}
+    if(n.fed>=3&&n.pop<POP.length){n.pop++;n.fed=0;notes.push(`${NEST()}連著三天都吃飽了，聚過來的同類變多了。人口：${POP[n.pop-1]}（沒名字的族人變成 ${namelessN()} 隻）。`)}}
   else{n.food=0;n.fed=0;
     if(n.pop>1){n.pop--;notes.push(`${NEST()}的存糧吃光了，有幾隻餓死或跑了。人口：${POP[n.pop-1]}。`+(n.pop===1?`${NEST()}快散了。`:""))}
     else notes.push(`${NEST()}的存糧吃光了。剩下的同類只能自己找吃的。`)}
@@ -243,6 +243,14 @@ const JOB_FAC={狩獵:"獵場",採集:"農田",巡邏:"陷阱",醫療:"治療所
 const JOB_OLD={看守:"巡邏",照顧:"情報"};
 const WORKERS=[1,2,4,6,8];   /* 人口格數 → 能工作的族人 */
 const crewN=()=>S.chief&&!S.alone&&S.nest?WORKERS[Math.max(0,Math.min(4,(S.nest.pop||1)-1))]:0;
+/* v0.95：巢穴裡到底有幾個人（用戶 11-30「人數是不是要做分類：有名字、沒名字的人多少人，這樣子才能確認」）。
+   沒名字的族人＝人口格對應的數量（NAMELESS），至少要夠分工的人數；有名字的＝留在巢穴的同伴＋住在巢穴、沒被關的 NPC。 */
+const namelessN=()=>S.alone||!S.nest?0:Math.max(NAMELESS[Math.max(0,Math.min(4,(S.nest.pop||1)-1))]||0,crewN());
+const nestNamed=()=>{if(S.alone||!S.nest)return [];const ps=S.party.filter(p=>!p.with).map(p=>p.n);
+  return [...ps,...S.npcs.filter(x=>x.where===NEST()&&!x.captive&&!x.dead&&!ps.includes(x.n)&&!S.party.some(p=>p.n===x.n)&&!(S.gone||[]).some(g=>g.n===x.n)).map(x=>x.n)]};
+const nestCaps=()=>S.alone||!S.nest?[]:S.npcs.filter(x=>x.where===NEST()&&x.captive&&!x.dead&&!(S.gone||[]).some(g=>g.n===x.n)).map(x=>x.n);
+const peopleLine=()=>{const a=nestNamed(),c=nestCaps(),m=namelessN();
+  return `有名字的 ${a.length} 位${a.length?`（${a.join("、")}）`:""}・沒名字的族人 ${m} 隻${S.chief&&crewN()?`（能分工的 ${crewN()} 隻）`:""}${c.length?`・俘虜 ${c.length} 個（${c.join("、")}）`:""}`};
 function workFix(){
   const n=S.nest; if(!n)return; n.work=n.work||{}; const w=n.work;
   Object.keys(w).forEach(k=>{if(!JOB_LIST.includes(k)||k==="商隊")delete w[k];else w[k]=Math.max(0,w[k]|0)});   /* v0.91：商隊只能派同伴（族人不會別族的話） */
