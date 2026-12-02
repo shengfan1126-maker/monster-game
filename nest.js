@@ -1,6 +1,6 @@
 /* 魔物篇｜nest.js：巢穴、存糧、派工、俘虜、聚落、注目度、搬家、討伐戰、關係、邀請入隊、打倒對手。
    所有 .js 共用同一個全域範圍，載入順序見 index.html；改之前先讀 README.md。 */
-/* 巢穴：存糧是實際的份數。每天吃掉「人口格數」份；吃光人口掉一格，連吃飽 3 天人口漲一格。 */
+/* 巢穴：存糧是實際的份數。每天吃掉「人口格數」份；吃光人口掉一格，連吃飽 FED_UP（7）天人口漲一格。 */
 const SHARE={F:1,E:3,D:6,C:10,B:15,A:20,S:30};
 const needOf=()=>S.nest.pop+(S.npcs?kept().length:0);
 const daysOf=()=>Math.floor((S.nest.food||0)/needOf());
@@ -19,7 +19,7 @@ function dayChange(notes){
   const n=S.nest; dayJobs(notes); domDay(notes); facDay(notes); nestHeatDay(notes); raidDay(notes); kingDay(notes); wormDay(notes); const need=needOf(), hungry=(n.food||0)<need;
   dayCaptives(notes,hungry);
   if(!hungry){n.food-=need;n.fed=(n.fed||0)+1;
-    if(n.fed>=3&&n.pop<POP.length){n.pop++;n.fed=0;notes.push(`${NEST()}連著三天都吃飽了，聚過來的同類變多了。人口：${POP[n.pop-1]}（沒名字的族人變成 ${namelessN()} 隻）。`)}}
+    if(n.fed>=FED_UP&&n.pop<POP.length){n.pop++;n.fed=0;notes.push(`${NEST()}連著 ${FED_UP} 天都吃飽了，聚過來的同類變多了。人口：${POP[n.pop-1]}（沒名字的族人變成 ${namelessN()} 隻）。`)}}
   else{n.food=0;n.fed=0;
     if(n.pop>1){n.pop--;notes.push(`${NEST()}的存糧吃光了，有幾隻餓死或跑了。人口：${POP[n.pop-1]}。`+(n.pop===1?`${NEST()}快散了。`:""))}
     else notes.push(`${NEST()}的存糧吃光了。剩下的同類只能自己找吃的。`)}
